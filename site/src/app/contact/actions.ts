@@ -45,7 +45,12 @@ export async function sendQuote(_prev: ContactState, formData: FormData): Promis
 
   // TODO : brancher l'envoi réel (Resend, SMTP, CRM…). Exemple avec Resend :
   //   await resend.emails.send({ from, to: site.contact.email, subject: "Demande de devis", text: ... })
-  console.info("[devis] nouvelle demande", payload);
+  // Aucune donnée personnelle dans les journaux de production : seulement des métadonnées.
+  if (process.env.NODE_ENV === "production") {
+    console.info("[devis] nouvelle demande", { services: payload.services, receivedAt: payload.receivedAt });
+  } else {
+    console.info("[devis] nouvelle demande (dev)", payload);
+  }
 
   return {
     status: "success",
